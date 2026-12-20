@@ -6,5 +6,10 @@
   "assets": {
     // Angular puts the finished site here ("npm run build").
     "directory": "./dist/la-gadoche/browser"
-  }
+  },
+  // Server code for the addresses that are not a file of the site (the order form: /api/order).
+  "main": "worker/index.js",
+  // Lets that code send the order by e-mail. The recipient is the ORDER_TO secret, set in the
+  // Cloudflare dashboard.
+  "send_email": [{ "name": "EMAIL" }]
 }

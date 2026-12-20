@@ -30,8 +30,18 @@ export const ORDER_LEAD_DAYS = 2;
 /** Latest pickup that can be asked for, in days from today. */
 export const ORDER_MAX_DAYS = 30;
 
+/** Longest first name, e-mail address and note the form accepts. */
+export const NAME_MAX = 60;
+export const EMAIL_MAX = 254;
+export const NOTE_MAX = 300;
+
+/** What an e-mail address must look like: something@domain.tld, no spaces or list separators. */
+export const EMAIL_PATTERN = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:".]{2,}$/;
+
 /**
- * Optional e-mail address that receives orders. When set, the order form also offers
- * "Envoyer par courriel". Leave empty to take orders through Instagram messages only.
+ * Where the form sends an order: the site's own server code (worker/index.js), which e-mails it
+ * to the bakery. The path is relative to the page, so it follows <base href>.
+ *
+ * This file is also read by that server code: keep it free of Angular imports.
  */
-export const ORDER_EMAIL: string = '';
+export const ORDER_URL = 'api/order';

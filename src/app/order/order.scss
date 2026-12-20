@@ -207,15 +207,27 @@ textarea {
   color: var(--ink);
   font: inherit;
 
+  // In focus, the line becomes a stitched frame in the green of the logo's leaves.
   &:focus-visible {
-    outline: 3px solid var(--ink);
+    outline: 3px dashed var(--olive);
     outline-offset: 2px;
+    border-color: transparent; // or the field's own dashed line would double the outline
+    border-radius: 0.6rem; // the outline follows it
   }
 }
 
 textarea {
   min-height: 4.5rem;
   resize: vertical;
+}
+
+// The field that only robots fill: out of sight, but not `display: none`, which they skip.
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .manual {

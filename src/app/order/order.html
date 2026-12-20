@@ -1,4 +1,4 @@
-<p class="intro">Choisis ce qui te fait envie, puis envoie ta commande par message.</p>
+<p class="intro">Choisis ce qui te fait envie, puis envoie ta commande.</p>
 
 <div class="layout">
   <ul class="menu" aria-label="Au menu">
@@ -37,7 +37,7 @@
     }
   </ul>
 
-  <form class="ticket" novalidate (submit)="copy($event)">
+  <form class="ticket" novalidate (submit)="send($event)">
     <h3>Ta commande</h3>
 
     @if (lines().length) {
@@ -70,6 +70,26 @@
     </label>
 
     <label>
+      <span>Ton courriel</span>
+      <input
+        type="email"
+        autocomplete="email"
+        [maxLength]="emailMax"
+        [value]="email()"
+        (input)="setEmail($event)"
+      />
+      <small>Pour te confirmer ta commande.</small>
+    </label>
+
+    <!-- Not for people: hidden from view and from screen readers. Robots fill it and give themselves away. -->
+    <div class="trap" aria-hidden="true">
+      <label>
+        <span>Site web</span>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" (input)="setWebsite($event)" />
+      </label>
+    </div>
+
+    <label>
       <span>Jour de cueillette souhaité</span>
       <input type="date" [min]="minDate" [max]="maxDate" [value]="date()" (input)="setDate($event)" />
       <small>Possible à partir du {{ firstDay }}.</small>
@@ -84,7 +104,16 @@
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
-      @if (status() === 'copied') {
+      @if (status() === 'sent') {
+        <p class="done">
+          Commande envoyée, merci ! Tu recevras une réponse par courriel pour la confirmer.
+        </p>
+      } @else if (status() === 'failed') {
+        <p class="error" role="alert">
+          L’envoi n’a pas fonctionné. Réessaie dans un instant, ou envoie ta commande par message
+          Instagram à &#64;{{ handle }}.
+        </p>
+      } @else if (status() === 'copied') {
         <p class="done">C’est copié ! Colle ta commande dans un message à &#64;{{ handle }}.</p>
       } @else if (status() === 'manual') {
         <p class="done">Copie ce texte, puis envoie-le à &#64;{{ handle }} :</p>
@@ -100,16 +129,22 @@
     </div>
 
     <div class="actions">
-      <button type="submit" class="button">1. Copier ma commande</button>
-      <a class="button" [href]="dmUrl" target="_blank" rel="noopener">2. Ouvrir Instagram</a>
-      @if (hasEmail) {
-        <a class="button" [href]="mailto()" (click)="viaEmail($event)">ou l’envoyer par courriel</a>
+      <button
+        type="submit"
+        class="button"
+        [disabled]="status() === 'sending' || status() === 'sent'"
+      >
+        {{ status() === 'sending' ? 'Envoi…' : 'Envoyer ma commande' }}
+      </button>
+      @if (byHand()) {
+        <button type="button" class="button" (click)="copy()">1. Copier ma commande</button>
+        <a class="button" [href]="dmUrl" target="_blank" rel="noopener">2. Ouvrir Instagram</a>
       }
     </div>
 
     <p class="how">
-      C’est toi qui envoies le message : ce site ne garde et ne transmet rien. Tu recevras une
-      réponse pour confirmer ta commande.
+      Ta commande part par courriel à la gadoche. Ton prénom et ton courriel servent seulement à te
+      répondre : le site ne les garde pas.
     </p>
   </form>
 </div>

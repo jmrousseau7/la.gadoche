@@ -1,17 +1,21 @@
 import { Component, computed, signal } from '@angular/core';
 import { INSTAGRAM_HANDLE } from '../instagram.config';
 import {
+  EMAIL_MAX,
+  EMAIL_PATTERN,
   MAX_PER_ITEM,
-  ORDER_EMAIL,
+  NAME_MAX,
+  NOTE_MAX,
   ORDER_LEAD_DAYS,
   ORDER_MAX_DAYS,
+  ORDER_URL,
   PRODUCTS,
 } from '../order.config';
 
 const MONEY = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' });
 const DAY = new Intl.DateTimeFormat('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
-const NAME_MAX = 60;
-const NOTE_MAX = 300;
+/** How long to wait for the server before calling the sending a failure. */
+const SEND_TIMEOUT_MS = 15_000;
 
 /** Local calendar day as YYYY-MM-DD (the format of a date field), `offset` days from today. */
 function isoDay(offset: number): string {
@@ -32,9 +36,10 @@ function longDay(iso: string): string {
 }
 
 /**
- * Order form. The site has no server: the form only writes the order as a message, which the
- * visitor sends themselves (Instagram message, or e-mail when ORDER_EMAIL is set). Nothing typed
- * here is stored or transmitted by the site.
+ * Order form. Sending posts the order to the site's server code (ORDER_URL), which e-mails it to
+ * the bakery. If that fails (no connection, or no server as with `ng serve`), the form falls back
+ * on the visitor sending the order themselves: it is copied as a text to paste in an Instagram
+ * message.
  */
 @Component({
   selector: 'app-order',
@@ -45,23 +50,34 @@ export class Order {
   protected readonly menu = PRODUCTS.map((p) => ({ ...p, cents: Math.round(p.price * 100) }));
   protected readonly maxPerItem = MAX_PER_ITEM;
   protected readonly nameMax = NAME_MAX;
+  protected readonly emailMax = EMAIL_MAX;
   protected readonly noteMax = NOTE_MAX;
   protected readonly handle = INSTAGRAM_HANDLE;
   /** Instagram's link that opens a conversation with the account. It cannot carry a text. */
   protected readonly dmUrl = `https://ig.me/m/${INSTAGRAM_HANDLE}`;
-  protected readonly hasEmail = ORDER_EMAIL.trim().length > 0;
   protected readonly minDate = isoDay(ORDER_LEAD_DAYS);
   protected readonly maxDate = isoDay(ORDER_MAX_DAYS);
   protected readonly firstDay = longDay(this.minDate);
 
   private readonly quantities = signal<Record<string, number>>({});
   protected readonly name = signal('');
+  protected readonly email = signal('');
   protected readonly date = signal('');
   protected readonly note = signal('');
+  /** A field people never see. Only robots fill it; the server then drops the order. */
+  private readonly website = signal('');
   /** What is wrong with the order, shown once the visitor has tried to send it. */
   protected readonly error = signal('');
-  /** 'copied': the message is in the clipboard. 'manual': it could not be, so it is shown instead. */
-  protected readonly status = signal<'editing' | 'copied' | 'manual'>('editing');
+  /**
+   * 'sending' and 'sent': the order is on its way to, or reached, the server.
+   * 'failed': it did not get through, so the Instagram way is offered instead.
+   * 'copied': the message is in the clipboard. 'manual': it could not be, so it is shown instead.
+   */
+  protected readonly status = signal<'editing' | 'sending' | 'sent' | 'failed' | 'copied' | 'manual'>(
+    'editing',
+  );
+  /** Whether to offer sending the order oneself, by Instagram message. */
+  protected readonly byHand = computed(() => ['failed', 'copied', 'manual'].includes(this.status()));
 
   protected readonly lines = computed(() =>
     this.menu
@@ -70,7 +86,7 @@ export class Order {
   );
   protected readonly totalCents = computed(() => this.lines().reduce((sum, l) => sum + l.cents, 0));
 
-  /** The order, as the message the visitor will send. */
+  /** The order, as the message the visitor sends themselves when the site could not send it. */
   protected readonly message = computed(() => {
     const note = this.note().trim();
     return [
@@ -82,12 +98,6 @@ export class Order {
       ...(note ? [`Note : ${note}`] : []),
     ].join('\n');
   });
-
-  protected readonly mailto = computed(
-    () =>
-      `mailto:${ORDER_EMAIL.trim()}?subject=${encodeURIComponent('Commande la gadoche')}` +
-      `&body=${encodeURIComponent(this.message())}`,
-  );
 
   protected qty(id: string): number {
     return this.quantities()[id] ?? 0;
@@ -108,6 +118,11 @@ export class Order {
     this.edited();
   }
 
+  protected setEmail(event: Event): void {
+    this.email.set((event.target as HTMLInputElement).value.slice(0, EMAIL_MAX));
+    this.edited();
+  }
+
   protected setDate(event: Event): void {
     this.date.set((event.target as HTMLInputElement).value);
     this.edited();
@@ -118,9 +133,23 @@ export class Order {
     this.edited();
   }
 
-  /** Step 1: put the order in the clipboard, ready to paste in a message. */
-  protected async copy(event: Event): Promise<void> {
+  protected setWebsite(event: Event): void {
+    this.website.set((event.target as HTMLInputElement).value);
+  }
+
+  /** Sends the order to the bakery through the site's server. */
+  protected async send(event: Event): Promise<void> {
     event.preventDefault(); // the form must never reload the page
+    // Not twice: a sent order can only be sent again once something in it has changed.
+    if (this.status() === 'sending' || this.status() === 'sent' || !this.validate()) {
+      return;
+    }
+    this.status.set('sending');
+    this.status.set((await this.post()) ? 'sent' : 'failed');
+  }
+
+  /** The other way: put the order in the clipboard, ready to paste in an Instagram message. */
+  protected async copy(): Promise<void> {
     if (!this.validate()) {
       return;
     }
@@ -133,19 +162,41 @@ export class Order {
     }
   }
 
-  protected viaEmail(event: Event): void {
-    if (!this.validate()) {
-      event.preventDefault();
-    }
-  }
-
   protected selectAll(event: Event): void {
     (event.target as HTMLTextAreaElement).select();
   }
 
-  /** After any change, the copied text is out of date, and a shown error may be fixed. */
+  /** True when the server answered that it e-mailed the order. Any other outcome is a failure. */
+  private async post(): Promise<boolean> {
+    try {
+      const response = await fetch(ORDER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: this.lines().map((l) => ({ id: l.id, qty: l.qty })),
+          name: this.name().trim(),
+          email: this.email().trim(),
+          date: this.date(),
+          note: this.note().trim(),
+          website: this.website(),
+        }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      });
+      if (!response.ok) {
+        return false;
+      }
+      const answer: unknown = await response.json();
+      return typeof answer === 'object' && answer !== null && (answer as { ok?: unknown }).ok === true;
+    } catch {
+      return false; // offline, too slow, or the answer was not the server's
+    }
+  }
+
+  /** After any change, what was sent or copied is out of date, and a shown error may be fixed. */
   private edited(): void {
-    this.status.set('editing');
+    if (this.status() !== 'sending') {
+      this.status.set('editing');
+    }
     if (this.error()) {
       this.error.set(this.check());
     }
@@ -164,6 +215,13 @@ export class Order {
     }
     if (!this.name().trim()) {
       return 'Écris ton prénom.';
+    }
+    const email = this.email().trim();
+    if (!email) {
+      return 'Écris ton courriel, pour recevoir la confirmation.';
+    }
+    if (!EMAIL_PATTERN.test(email)) {
+      return 'Vérifie ton courriel : il semble incomplet.';
     }
     const day = this.date();
     if (!longDay(day)) {
