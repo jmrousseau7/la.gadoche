@@ -2,9 +2,11 @@
  * Server side of the site (Cloudflare Worker).
  *
  * The site itself is static: Cloudflare serves its files without running this code. This code
- * only runs for addresses that are not a file, and it answers one of them:
+ * only runs for addresses that are not a file, and it answers two of them:
  *
- *   POST /api/order   the order form. Checks the order again, then e-mails it to the bakery.
+ *   POST /api/order      the order form. Checks the order again, then e-mails it to the bakery.
+ *   GET  /api/instagram  the gallery's latest Instagram posts (see instagram.js, with its own
+ *                        settings).
  *
  * Settings:
  *   EMAIL      the "send_email" binding declared in wrangler.jsonc. The sender's domain (see
@@ -29,6 +31,7 @@ import {
   ORDER_MAX_DAYS,
   PRODUCTS,
 } from '../src/app/order.config.ts';
+import { instagramFeed } from './instagram.js';
 
 /** Shown as the sender of the order e-mails. */
 const ORDER_FROM = { email: 'commandes@gadoche.com', name: 'la gadoche (site)' };
@@ -43,10 +46,13 @@ const MONTHS = [
 ];
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/order') {
       return takeOrder(request, env, url);
+    }
+    if (url.pathname === '/api/instagram') {
+      return instagramFeed(request, env, ctx);
     }
     return new Response(null, { status: 404 });
   },

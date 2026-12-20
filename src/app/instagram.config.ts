@@ -3,8 +3,8 @@ export const INSTAGRAM_HANDLE = 'la.gadoche';
 export const INSTAGRAM_PROFILE_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
 
 /**
- * Where the gallery gets the account's latest posts: the site's own server function
- * (functions/api/instagram.js, run by Cloudflare Pages). It answers with a list of post links.
+ * Where the gallery gets the account's latest posts: the site's own server code
+ * (worker/instagram.js, run by Cloudflare). It answers with a list of post links.
  * The path is relative to the page, so it follows <base href>.
  */
 export const LATEST_POSTS_URL = 'api/instagram';
