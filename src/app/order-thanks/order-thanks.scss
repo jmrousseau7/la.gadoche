@@ -1,0 +1,131 @@
+// The thank-you, over the whole page once an order is sent: the baker in big, in the middle of the
+// screen, and what she says in a bubble above her.
+.bravo {
+  // It covers the whole screen, with the bubble, her and the button in its middle: she then has
+  // room to sway without sticking out of it, which would give it a scrollbar.
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0.5rem 4vw 1rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer; // a click anywhere closes it
+  // Never scrolls sideways. Downwards, only on a screen too small to hold it all.
+  overflow: hidden auto;
+  // A finger dragged over it moves nothing: neither the page behind (see also styles.scss), nor
+  // the browser's own pull-to-refresh. A tap still closes it.
+  touch-action: none;
+  overscroll-behavior: contain;
+
+  // Only the open dialog gets a layout: a `display` on the closed one would show it.
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  // The first and the last push away from the edges equally, which centres the three. (Unlike
+  // plain centring, what does not fit then overflows at the bottom only, where it can be reached.)
+  > :first-child {
+    margin-top: auto;
+  }
+
+  > :last-child {
+    margin-bottom: auto;
+  }
+
+  // Browsers from before 2022 do not know dialogs, and would show this one in the page.
+  &:not([open]) {
+    display: none;
+  }
+
+  // The page behind, veiled in the pink of the site (written out: variables do not reach a
+  // backdrop in every browser).
+  &::backdrop {
+    background: rgb(253 193 227 / 0.82);
+    backdrop-filter: blur(3px);
+  }
+}
+
+.bubble {
+  position: relative;
+  max-width: 29rem;
+  margin: 0 0 0.4rem; // room for the tail
+  padding: 0.9rem 1.2rem;
+  border: 3px solid var(--ink);
+  border-radius: 28px 22px 30px 24px / 24px 30px 22px 28px; // cut by hand, like the buttons
+  background: #fffdf7;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+
+  // The tail, pointing down at her: a square on its corner, half hidden behind the bubble's edge.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.65rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: solid var(--ink);
+    border-width: 0 3px 3px 0;
+    background: inherit;
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+}
+
+// mascot-thanks.webp: she holds up the order slip. 678 x 960, twice the size she is shown at most,
+// so she stays sharp on phone screens.
+.baker {
+  // Height taken by the bubble, the button and the gaps around her: the bubble's text runs over
+  // four lines on a narrow screen, two on a wide one.
+  --around: 17rem;
+
+  @media (min-width: 34rem) {
+    --around: 14.5rem;
+  }
+
+  // As tall as the screen allows: in height, once all that has its room; in width, with room left
+  // on both sides for her sway (1.416 = 960 / 678, her height for a given width). The second line
+  // is for phones, where the address bar comes and goes; browsers that do not know `dvh` keep the
+  // first.
+  height: clamp(80px, min(100vh - var(--around), (92vw - 2rem) * 1.416), 480px);
+  height: clamp(80px, min(100dvh - var(--around), (92vw - 2rem) * 1.416), 480px);
+  width: auto; // from the picture's proportions
+  object-fit: contain; // should she still be too wide, she shrinks instead of squeezing
+  scale: -1 1; // mirrored: she is drawn holding the slip up on the right, and shown facing the other way
+  transform-origin: 50% 100%; // she sways from her feet
+}
+
+// She pops up and sways, except for visitors who asked their system for less motion.
+@media (prefers-reduced-motion: no-preference) {
+  .bravo[open] {
+    animation: bravo-in 0.3s cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+
+  .baker {
+    animation: bravo-sway 1.1s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bravo-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes bravo-sway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}

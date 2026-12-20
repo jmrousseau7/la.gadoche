@@ -1,0 +1,9 @@
+<!-- A click anywhere, the button or the Escape key closes it. -->
+<dialog #bravo class="bravo" aria-labelledby="order-thanks" (click)="bravo.close()">
+  <p class="bubble" id="order-thanks">
+    Commande envoyée, merci ! Tu recevras une réponse par courriel pour la confirmer.
+  </p>
+  <!-- Without an address until prepare() gives it one: nothing is downloaded before then. -->
+  <img class="baker" [attr.src]="picture()" alt="" width="678" height="960" />
+  <button type="button" class="button">Fermer</button>
+</dialog>

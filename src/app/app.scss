@@ -69,11 +69,12 @@
     }
 
     .nav-gallery,
-    .nav-instagram {
+    .nav-instagram,
+    .nav-order {
       color: var(--olive);
     }
 
-    // On a phone there is only room for Instagram and the order button.
+    // On a phone the bar keeps only Instagram and Commander.
     @media (max-width: 480px) {
       .nav-gallery {
         display: none;
@@ -98,10 +99,14 @@
     border-radius: 50%;
   }
 
-  // Below this width the name and the links do not fit side by side: the logo alone stays.
+  // On small screens the logo stands alone, and smaller, so the bar takes less of the screen.
   @media (max-width: 600px) {
     span {
       display: none;
+    }
+
+    img {
+      width: 48px;
     }
   }
 }
@@ -135,7 +140,7 @@ main > section {
   }
 }
 
-// The order button, with the quieter Instagram link beside it.
+// The Instagram link, under the name.
 .hero-actions {
   display: flex;
   flex-wrap: wrap;

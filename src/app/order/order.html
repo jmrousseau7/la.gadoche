@@ -145,6 +145,22 @@
       }
     </div>
 
+    <!-- TEMPORARY, TO REMOVE (with `testing` and `pretend` in order.ts): does all that "Envoyer ma
+         commande" does, except that no e-mail is sent and the order always counts as sent. Only
+         appears with `ng serve`, never on the published site. -->
+    @if (testing) {
+      <div class="actions">
+        <button
+          type="button"
+          class="button"
+          [disabled]="status() === 'sending' || status() === 'sent'"
+          (click)="send($event, true)"
+        >
+          Test : envoyer sans courriel
+        </button>
+      </div>
+    }
+
     <p class="how">
       Ta commande part par courriel à la gadoche. Ton nom et ton courriel servent seulement à te
       répondre : le site ne les garde pas.
@@ -152,3 +168,6 @@
     <p class="thanks">* * * Merci ! * * *</p>
   </form>
 </div>
+
+<!-- Once an order is sent: the baker, in big, in the middle of the screen, says thank you. -->
+<app-order-thanks />

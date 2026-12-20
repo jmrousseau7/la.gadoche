@@ -3,7 +3,14 @@
   <ul class="prints">
     @for (post of latest(); track post.link) {
       <li>
-        <a class="print" [href]="post.link" target="_blank" rel="noopener">
+        <!-- A post without a caption has no text to read: the label names the link for screen readers. -->
+        <a
+          class="print"
+          [href]="post.link"
+          target="_blank"
+          rel="noopener"
+          [attr.aria-label]="post.caption ? null : 'Publication Instagram'"
+        >
           <span class="photo">
             @if (post.image && !withoutPicture().has(post.link)) {
               <img
@@ -28,7 +35,7 @@
               </svg>
             }
           </span>
-          <span class="caption">{{ post.caption || 'Voir sur Instagram' }}</span>
+          <span class="caption">{{ post.caption }}</span>
         </a>
       </li>
     }

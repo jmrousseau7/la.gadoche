@@ -28,6 +28,16 @@ html {
   // Links to a section ("Commander", "Galerie") stop with its title clear of the top bar and the
   // tablecloth hanging under it, instead of hidden behind them.
   scroll-padding-top: 6rem;
+  // The scrollbar's place is always kept: when the page stops scrolling under a dialog (below),
+  // nothing shifts or changes size.
+  scrollbar-gutter: stable;
+}
+
+// While a dialog is open over the page (the thank-you after an order), the page behind does not
+// scroll. Browsers without `:has` (before 2024 for Firefox) skip this: there the page can still
+// move behind the dialog.
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {

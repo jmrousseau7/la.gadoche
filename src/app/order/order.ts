@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, isDevMode, signal, viewChild } from '@angular/core';
 import { INSTAGRAM_HANDLE } from '../instagram.config';
+import { OrderThanks } from '../order-thanks/order-thanks';
 import {
   EMAIL_MAX,
   EMAIL_PATTERN,
@@ -43,6 +44,7 @@ function longDay(iso: string): string {
  */
 @Component({
   selector: 'app-order',
+  imports: [OrderThanks],
   templateUrl: './order.html',
   styleUrl: './order.scss',
 })
@@ -57,6 +59,10 @@ export class Order {
   protected readonly dmUrl = `https://ig.me/m/${INSTAGRAM_HANDLE}`;
   protected readonly minDate = isoDay(ORDER_LEAD_DAYS);
   protected readonly maxDate = isoDay(ORDER_MAX_DAYS);
+  /** The thank-you shown over the whole page once an order is sent. */
+  private readonly thanks = viewChild.required(OrderThanks);
+  /** TEMPORARY, TO REMOVE with the test button in order.html. True only with `ng serve`. */
+  protected readonly testing = isDevMode();
 
   private readonly quantities = signal<Record<string, number>>({});
   protected readonly name = signal('');
@@ -68,7 +74,8 @@ export class Order {
   /** What is wrong with the order, shown once the visitor has tried to send it. */
   protected readonly error = signal('');
   /**
-   * 'sending' and 'sent': the order is on its way to, or reached, the server.
+   * 'sending' and 'sent': the order is on its way to, or reached, the server. Once sent, the form
+   * is emptied and stays 'sent' (thank-you message shown) until the visitor starts a new order.
    * 'failed': it did not get through, so the Instagram way is offered instead.
    * 'copied': the message is in the clipboard. 'manual': it could not be, so it is shown instead.
    */
@@ -136,15 +143,40 @@ export class Order {
     this.website.set((event.target as HTMLInputElement).value);
   }
 
-  /** Sends the order to the bakery through the site's server. */
-  protected async send(event: Event): Promise<void> {
+  /**
+   * Sends the order to the bakery through the site's server.
+   * `pretend` is TEMPORARY, TO REMOVE with the test button in order.html: nothing is sent, and
+   * after a wait like the server's the order counts as sent.
+   */
+  protected async send(event: Event, pretend = false): Promise<void> {
     event.preventDefault(); // the form must never reload the page
     // Not twice: a sent order can only be sent again once something in it has changed.
     if (this.status() === 'sending' || this.status() === 'sent' || !this.validate()) {
       return;
     }
     this.status.set('sending');
-    this.status.set((await this.post()) ? 'sent' : 'failed');
+    this.thanks().prepare(); // her picture loads while the order travels
+    const delivered = pretend
+      ? await new Promise<boolean>((done) => setTimeout(() => done(true), 800))
+      : await this.post();
+    if (delivered) {
+      // The order is with the bakery: the form starts over, under the thank-you message.
+      this.clear();
+      this.status.set('sent');
+      this.thanks().open();
+    } else {
+      this.status.set('failed'); // everything stays as typed, to try again or send by hand
+    }
+  }
+
+  /** Empties the order and the fields. */
+  private clear(): void {
+    this.quantities.set({});
+    this.name.set('');
+    this.email.set('');
+    this.date.set('');
+    this.note.set('');
+    this.error.set('');
   }
 
   /** The other way: put the order in the clipboard, ready to paste in an Instagram message. */

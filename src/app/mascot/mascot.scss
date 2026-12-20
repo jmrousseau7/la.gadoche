@@ -32,6 +32,14 @@ $hans-ratio: calc(900 / 384);
   height: var(--mascot-h);
   overflow: hidden; // Hans waits past the right edge
   pointer-events: none; // never blocks clicks on what is behind
+  transition: opacity 0.25s ease;
+}
+
+// While a dialog is open over the page (the thank-you after an order), she and her oven fade
+// away: one baker on screen at a time. Browsers without `:has` (before 2024 for Firefox) keep her
+// there, dimmed by the dialog's veil.
+:host-context(html:has(dialog[open])) {
+  opacity: 0;
 }
 
 .oven {
