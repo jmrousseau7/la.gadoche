@@ -1,0 +1,10 @@
+// Cloudflare Worker settings, read by "npx wrangler deploy".
+// "name" must stay the same as the Worker's name in the Cloudflare dashboard.
+{
+  "name": "la-gadoche",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    // Angular puts the finished site here ("npm run build").
+    "directory": "./dist/la-gadoche/browser"
+  }
+}
