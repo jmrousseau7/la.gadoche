@@ -1,0 +1,45 @@
+<header class="topbar">
+  <a class="brand" href="#top">
+    <img src="logo.png" alt="" width="44" height="44" />
+    <span>la gadoche</span>
+  </a>
+  <nav>
+    <a class="nav-gallery" href="#gallery">Galerie</a>
+    <a [href]="profileUrl" target="_blank" rel="noopener">Instagram</a>
+    <a class="button" href="#order">Commander</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img class="hero-logo" src="logo.png" alt="Logo de la.gadoche" width="320" height="320" />
+    <div>
+      <h1>la gadoche</h1>
+      <div class="hero-actions">
+        <a class="button" href="#order">Commander</a>
+        <a [href]="profileUrl" target="_blank" rel="noopener">Suivre &#64;{{ handle }}</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="leaf-divider" aria-hidden="true"></div>
+
+  <section id="order" class="order">
+    <h2>Commander</h2>
+    <app-order />
+  </section>
+
+  <div class="leaf-divider" aria-hidden="true"></div>
+
+  <section id="gallery" class="gallery">
+    <h2>Sur le fil</h2>
+    <app-instagram-feed />
+  </section>
+</main>
+
+<footer>
+  <div class="leaf-divider" aria-hidden="true"></div>
+  <p>&copy; {{ year }} la gadoche. Tous droits réservés.</p>
+</footer>
+
+<app-mascot />

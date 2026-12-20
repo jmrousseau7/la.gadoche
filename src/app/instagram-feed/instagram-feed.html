@@ -1,0 +1,23 @@
+@if (posts().length) {
+  <div class="grid">
+    @for (post of posts(); track post.link) {
+      <iframe
+        class="post"
+        [src]="post.embedUrl"
+        title="Publication Instagram de la.gadoche"
+        loading="lazy"
+        scrolling="no"
+        allowtransparency="true"
+      ></iframe>
+    }
+  </div>
+} @else {
+  <div class="grid">
+    @for (i of placeholders; track i) {
+      <a class="placeholder" [href]="profileUrl" target="_blank" rel="noopener">
+        <img src="logo.png" alt="" />
+        <span>Voir sur Instagram</span>
+      </a>
+    }
+  </div>
+}

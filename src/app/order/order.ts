@@ -1,0 +1,183 @@
+import { Component, computed, signal } from '@angular/core';
+import { INSTAGRAM_HANDLE } from '../instagram.config';
+import {
+  MAX_PER_ITEM,
+  ORDER_EMAIL,
+  ORDER_LEAD_DAYS,
+  ORDER_MAX_DAYS,
+  PRODUCTS,
+} from '../order.config';
+
+const MONEY = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' });
+const DAY = new Intl.DateTimeFormat('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+const NAME_MAX = 60;
+const NOTE_MAX = 300;
+
+/** Local calendar day as YYYY-MM-DD (the format of a date field), `offset` days from today. */
+function isoDay(offset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** "samedi 26 décembre" from YYYY-MM-DD, or '' when it is not a real date. */
+function longDay(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) {
+    return '';
+  }
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getMonth() === +m[2] - 1 ? DAY.format(d) : '';
+}
+
+/**
+ * Order form. The site has no server: the form only writes the order as a message, which the
+ * visitor sends themselves (Instagram message, or e-mail when ORDER_EMAIL is set). Nothing typed
+ * here is stored or transmitted by the site.
+ */
+@Component({
+  selector: 'app-order',
+  templateUrl: './order.html',
+  styleUrl: './order.scss',
+})
+export class Order {
+  protected readonly menu = PRODUCTS.map((p) => ({ ...p, cents: Math.round(p.price * 100) }));
+  protected readonly maxPerItem = MAX_PER_ITEM;
+  protected readonly nameMax = NAME_MAX;
+  protected readonly noteMax = NOTE_MAX;
+  protected readonly handle = INSTAGRAM_HANDLE;
+  /** Instagram's link that opens a conversation with the account. It cannot carry a text. */
+  protected readonly dmUrl = `https://ig.me/m/${INSTAGRAM_HANDLE}`;
+  protected readonly hasEmail = ORDER_EMAIL.trim().length > 0;
+  protected readonly minDate = isoDay(ORDER_LEAD_DAYS);
+  protected readonly maxDate = isoDay(ORDER_MAX_DAYS);
+  protected readonly firstDay = longDay(this.minDate);
+
+  private readonly quantities = signal<Record<string, number>>({});
+  protected readonly name = signal('');
+  protected readonly date = signal('');
+  protected readonly note = signal('');
+  /** What is wrong with the order, shown once the visitor has tried to send it. */
+  protected readonly error = signal('');
+  /** 'copied': the message is in the clipboard. 'manual': it could not be, so it is shown instead. */
+  protected readonly status = signal<'editing' | 'copied' | 'manual'>('editing');
+
+  protected readonly lines = computed(() =>
+    this.menu
+      .map((p) => ({ id: p.id, name: p.name, qty: this.qty(p.id), cents: p.cents * this.qty(p.id) }))
+      .filter((line) => line.qty > 0),
+  );
+  protected readonly totalCents = computed(() => this.lines().reduce((sum, l) => sum + l.cents, 0));
+
+  /** The order, as the message the visitor will send. */
+  protected readonly message = computed(() => {
+    const note = this.note().trim();
+    return [
+      'Allô la gadoche ! J’aimerais commander :',
+      ...this.lines().map((l) => `- ${l.qty} × ${l.name} (${this.money(l.cents)})`),
+      `Total : ${this.money(this.totalCents())}`,
+      `Cueillette souhaitée : ${longDay(this.date())}`,
+      `Prénom : ${this.name().trim()}`,
+      ...(note ? [`Note : ${note}`] : []),
+    ].join('\n');
+  });
+
+  protected readonly mailto = computed(
+    () =>
+      `mailto:${ORDER_EMAIL.trim()}?subject=${encodeURIComponent('Commande la gadoche')}` +
+      `&body=${encodeURIComponent(this.message())}`,
+  );
+
+  protected qty(id: string): number {
+    return this.quantities()[id] ?? 0;
+  }
+
+  protected money(cents: number): string {
+    return MONEY.format(cents / 100);
+  }
+
+  protected add(id: string, delta: number): void {
+    const next = Math.min(MAX_PER_ITEM, Math.max(0, this.qty(id) + delta));
+    this.quantities.update((q) => ({ ...q, [id]: next }));
+    this.edited();
+  }
+
+  protected setName(event: Event): void {
+    this.name.set((event.target as HTMLInputElement).value.slice(0, NAME_MAX));
+    this.edited();
+  }
+
+  protected setDate(event: Event): void {
+    this.date.set((event.target as HTMLInputElement).value);
+    this.edited();
+  }
+
+  protected setNote(event: Event): void {
+    this.note.set((event.target as HTMLTextAreaElement).value.slice(0, NOTE_MAX));
+    this.edited();
+  }
+
+  /** Step 1: put the order in the clipboard, ready to paste in a message. */
+  protected async copy(event: Event): Promise<void> {
+    event.preventDefault(); // the form must never reload the page
+    if (!this.validate()) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(this.message());
+      this.status.set('copied');
+    } catch {
+      // No clipboard access (refused, or page not served over https): show the text to copy by hand.
+      this.status.set('manual');
+    }
+  }
+
+  protected viaEmail(event: Event): void {
+    if (!this.validate()) {
+      event.preventDefault();
+    }
+  }
+
+  protected selectAll(event: Event): void {
+    (event.target as HTMLTextAreaElement).select();
+  }
+
+  /** After any change, the copied text is out of date, and a shown error may be fixed. */
+  private edited(): void {
+    this.status.set('editing');
+    if (this.error()) {
+      this.error.set(this.check());
+    }
+  }
+
+  private validate(): boolean {
+    const problem = this.check();
+    this.error.set(problem);
+    return !problem;
+  }
+
+  /** First thing that keeps the order from being sent, or '' when it is ready. */
+  private check(): string {
+    if (!this.lines().length) {
+      return 'Ajoute au moins un article à ta commande.';
+    }
+    if (!this.name().trim()) {
+      return 'Écris ton prénom.';
+    }
+    const day = this.date();
+    if (!longDay(day)) {
+      return 'Choisis un jour de cueillette.';
+    }
+    // Recomputed here, in case the page stayed open past midnight.
+    const first = isoDay(ORDER_LEAD_DAYS);
+    const last = isoDay(ORDER_MAX_DAYS);
+    if (day < first) {
+      return `La cueillette est possible à partir du ${longDay(first)}.`;
+    }
+    if (day > last) {
+      return `Choisis un jour d’ici le ${longDay(last)}.`;
+    }
+    return '';
+  }
+}

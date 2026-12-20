@@ -1,0 +1,115 @@
+<p class="intro">Choisis ce qui te fait envie, puis envoie ta commande par message.</p>
+
+<div class="layout">
+  <ul class="menu" aria-label="Au menu">
+    @for (p of menu; track p.id) {
+      <li class="item" [class.chosen]="qty(p.id) > 0">
+        <div class="what">
+          <div class="line">
+            <h3>{{ p.name }}</h3>
+            <span class="dots" aria-hidden="true"></span>
+            <span class="price">{{ money(p.cents) }}</span>
+          </div>
+          @if (p.description) {
+            <p>{{ p.description }}</p>
+          }
+        </div>
+        <div class="stepper" role="group" [attr.aria-label]="'Quantité : ' + p.name">
+          <button
+            type="button"
+            [attr.aria-label]="'Enlever un : ' + p.name"
+            [disabled]="qty(p.id) === 0"
+            (click)="add(p.id, -1)"
+          >
+            −
+          </button>
+          <output>{{ qty(p.id) }}</output>
+          <button
+            type="button"
+            [attr.aria-label]="'Ajouter un : ' + p.name"
+            [disabled]="qty(p.id) >= maxPerItem"
+            (click)="add(p.id, 1)"
+          >
+            +
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <form class="ticket" novalidate (submit)="copy($event)">
+    <h3>Ta commande</h3>
+
+    @if (lines().length) {
+      <ul class="lines">
+        @for (l of lines(); track l.id) {
+          <li>
+            <span>{{ l.qty }} × {{ l.name }}</span>
+            <span class="dots" aria-hidden="true"></span>
+            <span>{{ money(l.cents) }}</span>
+          </li>
+        }
+      </ul>
+      <p class="total">
+        <span>Total</span>
+        <strong>{{ money(totalCents()) }}</strong>
+      </p>
+    } @else {
+      <p class="empty">Rien pour l’instant. Ajoute un article avec le +.</p>
+    }
+
+    <label>
+      <span>Ton prénom</span>
+      <input
+        type="text"
+        autocomplete="given-name"
+        [maxLength]="nameMax"
+        [value]="name()"
+        (input)="setName($event)"
+      />
+    </label>
+
+    <label>
+      <span>Jour de cueillette souhaité</span>
+      <input type="date" [min]="minDate" [max]="maxDate" [value]="date()" (input)="setDate($event)" />
+      <small>Possible à partir du {{ firstDay }}.</small>
+    </label>
+
+    <label>
+      <span>Note (allergies, demandes spéciales), si tu veux</span>
+      <textarea rows="3" [maxLength]="noteMax" [value]="note()" (input)="setNote($event)"></textarea>
+    </label>
+
+    <div class="status" aria-live="polite">
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      @if (status() === 'copied') {
+        <p class="done">C’est copié ! Colle ta commande dans un message à &#64;{{ handle }}.</p>
+      } @else if (status() === 'manual') {
+        <p class="done">Copie ce texte, puis envoie-le à &#64;{{ handle }} :</p>
+        <textarea
+          class="manual"
+          readonly
+          rows="7"
+          aria-label="Ta commande, à copier"
+          [value]="message()"
+          (focus)="selectAll($event)"
+        ></textarea>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="button">1. Copier ma commande</button>
+      <a class="button" [href]="dmUrl" target="_blank" rel="noopener">2. Ouvrir Instagram</a>
+      @if (hasEmail) {
+        <a class="button" [href]="mailto()" (click)="viaEmail($event)">ou l’envoyer par courriel</a>
+      }
+    </div>
+
+    <p class="how">
+      C’est toi qui envoies le message : ce site ne garde et ne transmet rien. Tu recevras une
+      réponse pour confirmer ta commande.
+    </p>
+  </form>
+</div>

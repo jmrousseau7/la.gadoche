@@ -1,0 +1,250 @@
+:host {
+  display: block;
+}
+
+.intro {
+  margin: 0 0 1.75rem;
+  font-size: 1.15rem;
+}
+
+// Menu on the left, order slip on the right; one column on small screens.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap; // on a narrow screen the quantity buttons go under the name
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--cream);
+  border: 2px dashed var(--olive);
+  border-radius: 1rem;
+  transition: border-color 0.2s ease;
+
+  &.chosen {
+    border-style: solid;
+    border-color: var(--terracotta);
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+  }
+}
+
+.what {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+// Name ..... price, like a menu board.
+.line,
+.lines li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.line h3 {
+  font-size: 1.25rem;
+}
+
+.dots {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted color-mix(in srgb, var(--olive) 70%, transparent);
+}
+
+.price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--terracotta);
+    border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; // drawn by hand, not with a compass
+    background: transparent;
+    color: var(--terracotta);
+    font: inherit;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: var(--terracotta);
+      color: var(--cream);
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+  }
+
+  output {
+    min-width: 1.6rem;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// The order slip: a sheet torn off a pad, with a zigzag bottom edge.
+.ticket {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1.4rem 1.6rem;
+  border-radius: 6px 6px 0 0;
+  background: var(--cream);
+  box-shadow: 0 8px 14px rgb(59 36 24 / 0.1);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 8px;
+    background: conic-gradient(from -45deg at 50% 100%, var(--cream) 90deg, transparent 0) 0 0 / 16px
+      8px repeat-x;
+  }
+
+  h3 {
+    font-size: 1.6rem;
+  }
+
+  p,
+  small {
+    margin: 0;
+  }
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 0.6rem;
+  border-top: 2px dashed var(--olive);
+  font-size: 1.15rem;
+  font-weight: 700;
+
+  strong {
+    color: var(--terracotta);
+    font-size: 1.35rem;
+  }
+}
+
+.empty {
+  font-weight: 700;
+}
+
+label {
+  display: grid;
+  gap: 0.2rem;
+
+  > span {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+}
+
+small,
+.how {
+  font-size: 0.9rem;
+}
+
+// Fields are lines to write on, as on a paper form.
+input,
+textarea {
+  width: 100%;
+  padding: 0.45rem 0.3rem;
+  border: 0;
+  border-bottom: 2px dashed var(--olive);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+
+  &:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.manual {
+  margin-top: 0.5rem;
+  border: 2px dashed var(--olive);
+  font-size: 0.95rem;
+}
+
+.status {
+  display: grid;
+  gap: 0.4rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.error {
+  color: #a3261c;
+  font-weight: 700;
+}
+
+.done {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem 1.5rem;
+  padding: 4px 4px 8px; // room for the cloth edge and thickness of the buttons
+}

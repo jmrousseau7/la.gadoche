@@ -1,0 +1,168 @@
+// mascot-walk.webp: 4 walk frames per row, each 282 x 480, all facing left.
+//   row 1: empty-handed      row 2: carrying a loaf
+// Both rows share the same alignment, so she can switch row without jumping.
+// mascot-hairclip.webp: same layout, but only her hair clip (daisy + wheat ear), to lay over her.
+$frames: 4;
+$frame-ratio: calc(282 / 480);
+
+// mascot-oven.webp: one row of 2 frames (door closed, door open with a loaf), each 494 x 480.
+// Both are aligned on the oven body, so switching frame opens the door without the oven moving.
+$oven-ratio: calc(494 / 480);
+
+// mascot-table.webp: the table, 420 x 272.   mascot-loaf.webp: the loaf on its own, 180 x 90.
+// mascot-hans.webp: the hand that takes the loaf, 900 x 384, fingers pointing left.
+$table-ratio: calc(420 / 272);
+$loaf-ratio: calc(180 / 90);
+$hans-ratio: calc(900 / 384);
+
+// Everything is sized and placed in mascot-heights, so the scene scales with her.
+:host {
+  --w: calc(var(--mascot-h) * #{$frame-ratio});
+  --oven-h: calc(var(--mascot-h) * 0.55); // oven size relative to her height
+  --oven-w: calc(var(--oven-h) * #{$oven-ratio});
+  --table-w: calc(var(--mascot-h) * 0.5); // table size relative to her height
+  --loaf-w: calc(var(--mascot-h) * 0.27); // same size as the loaf she carries
+  --hans-w: calc(var(--mascot-h) * 1.756); // a hand about twice as long as the loaf
+  --hans-travel: calc(var(--mascot-h) * 1.4); // how far Hans slides to get out of sight
+
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5; // above the page, below the sticky top bar
+  height: var(--mascot-h);
+  overflow: hidden; // Hans waits past the right edge
+  pointer-events: none; // never blocks clicks on what is behind
+}
+
+.oven {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--oven-w);
+  height: var(--oven-h);
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+
+  &.open {
+    background-position-x: 100%;
+  }
+}
+
+// Where she can walk: from in front of the oven's right half to the right edge of the screen.
+.track {
+  position: absolute;
+  inset: 0 0 0 calc(var(--oven-w) * 0.5);
+  container-type: inline-size; // lets .walker measure the track with cqw
+}
+
+.walker {
+  width: var(--w);
+  height: 100%;
+  transform: translateX(calc(var(--x) * (100cqw - var(--w))));
+  transition: transform linear;
+}
+
+.sprite {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  // Two layers: her hair clip on top, her below. The clip is on the right side of her head, so its
+  // layer is only drawn when she faces right (a zero-sized background layer is not painted).
+  background-size:
+    0 0,
+    #{$frames * 100%} 200%;
+
+  &.carrying {
+    background-position-y: 100%;
+  }
+
+  &.flip {
+    scale: -1 1;
+    background-size: #{$frames * 100%} 200%;
+  }
+}
+
+// The table stands near the right edge, within Hans' reach, centred under the loaf.
+.table {
+  position: absolute;
+  right: calc(var(--mascot-h) * 1.05 - var(--table-w) / 2);
+  bottom: 0;
+  width: var(--table-w);
+  aspect-ratio: $table-ratio;
+  background: no-repeat center / 100% 100%;
+}
+
+// The loaf on the table: centred on the table top.
+.loaf {
+  position: absolute;
+  right: calc(var(--mascot-h) * 1.05 - var(--loaf-w) / 2);
+  bottom: calc(var(--mascot-h) * 0.265);
+  width: var(--loaf-w);
+  aspect-ratio: $loaf-ratio;
+  background: no-repeat center / 100% 100%;
+  opacity: 0;
+  transform: translate(-117%, -72%); // starts where she was holding it...
+  transition: none; // hides at once when Hans is gone: a fade here would flash it back at the table
+
+  &.placed {
+    opacity: 1;
+    transform: none; // ...and settles on the table
+    transition:
+      transform 0.35s ease-out,
+      opacity 0.1s;
+  }
+
+  // Leaves under Hans' hand: same distance and timing as .hans sliding out.
+  &.taken {
+    opacity: 1;
+    transform: translateX(var(--hans-travel));
+    transition: transform 0.35s ease-in;
+  }
+
+  // Temporary scene without the table: the loaf waits where she holds it when she stands at the
+  // right edge, and leaves straight from her mitts past the edge.
+  &.edge {
+    right: calc(var(--mascot-h) * 0.166 - var(--loaf-w) / 2);
+    bottom: calc(var(--mascot-h) * 0.362);
+    transform: none;
+
+    &.taken {
+      transform: translateX(calc(var(--mascot-h) * 0.5));
+    }
+  }
+}
+
+// Hans: slides in from the right edge until his fingers cover the loaf, then slides back out.
+// The cut end of his sleeve always stays past the screen edge.
+.hans {
+  position: absolute;
+  right: calc(var(--mascot-h) * 1.278 - var(--hans-w));
+  bottom: calc(var(--mascot-h) * 0.1);
+  width: var(--hans-w);
+  aspect-ratio: $hans-ratio;
+  background: no-repeat center / 100% 100%;
+  transform: translateX(var(--hans-travel)); // waiting out of sight
+  transition: transform 0.35s ease-in; // leaving
+
+  &.reaching {
+    transform: none;
+    transition: transform 0.35s ease-out; // arriving
+  }
+}
+
+// She stands still for visitors who asked their system for less motion.
+@media (prefers-reduced-motion: no-preference) {
+  // Cycle = 0.64 / walking speed (SPEED and SPEED_CARRYING in mascot.ts), so her feet do not slide.
+  .sprite.walking {
+    animation: walk 0.64s steps($frames) infinite;
+
+    &.carrying {
+      animation-duration: 1.28s;
+    }
+  }
+}
+
+@keyframes walk {
+  to {
+    background-position-x: calc(var(--w) * $frames * -1);
+  }
+}

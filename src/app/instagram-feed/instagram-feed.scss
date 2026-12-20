@@ -1,0 +1,60 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.post {
+  width: 100%;
+  height: 560px;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--cream);
+}
+
+// Each card is a note taped to the page: a slight tilt and a strip of paper tape.
+.placeholder {
+  position: relative;
+  rotate: -0.8deg;
+  box-shadow: 0 6px 14px rgb(59 36 24 / 0.08);
+  aspect-ratio: 1;
+  border-radius: 1.25rem;
+  background: var(--cream);
+  border: 3px dashed var(--olive);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-decoration: none;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+
+  &:nth-child(even) {
+    rotate: 0.7deg;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 92px;
+    height: 26px;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: color-mix(in srgb, var(--olive) 45%, var(--cream));
+    opacity: 0.85;
+    // ends cut with pinking shears
+    clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0);
+  }
+
+  img {
+    width: 35%;
+    opacity: 0.85;
+  }
+
+  &:hover {
+    transform: rotate(-1.5deg) scale(1.02);
+  }
+}

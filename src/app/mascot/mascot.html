@@ -1,0 +1,37 @@
+<div
+  class="oven"
+  [class.open]="ovenOpen()"
+  style="background-image: url('mascot-oven.webp')"
+></div>
+
+@if (tableScene) {
+  <div #table class="table" style="background-image: url('mascot-table.webp')"></div>
+}
+
+<div class="track">
+  <div #walker class="walker" [style.--x]="x()" [style.transition-duration.ms]="walkMs()">
+    <div
+      class="sprite"
+      [class.walking]="walking()"
+      [class.flip]="facingRight()"
+      [class.carrying]="carrying()"
+      style="background-image: url('mascot-hairclip.webp'), url('mascot-walk.webp')"
+    ></div>
+  </div>
+</div>
+
+<div
+  class="loaf"
+  [class.edge]="!tableScene"
+  [class.placed]="loafOnTable()"
+  [class.taken]="loafTaken()"
+  style="background-image: url('mascot-loaf.webp')"
+></div>
+
+@if (tableScene) {
+  <div
+    class="hans"
+    [class.reaching]="hansReaching()"
+    style="background-image: url('mascot-hans.webp')"
+  ></div>
+}

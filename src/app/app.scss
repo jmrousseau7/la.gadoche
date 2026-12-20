@@ -1,0 +1,153 @@
+:host {
+  display: block;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  background: color-mix(in srgb, var(--pink) 88%, transparent);
+  backdrop-filter: blur(8px);
+
+  // A gingham ribbon hanging under the bar, like the baker's dress.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 14px; // two rows of 7px checks
+    background:
+      repeating-linear-gradient(90deg, rgb(208 93 39 / 0.45) 0 7px, transparent 7px 14px),
+      linear-gradient(rgb(208 93 39 / 0.45) 50%, transparent 50%),
+      var(--cream);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+
+    a:not(.button) {
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    // On a phone there is only room for Instagram and the order button.
+    @media (max-width: 480px) {
+      .nav-gallery {
+        display: none;
+      }
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  white-space: nowrap;
+  text-decoration: none;
+
+  // Same cream ring as the big logo, scaled down.
+  img {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--cream);
+    border-radius: 50%;
+  }
+
+  @media (max-width: 480px) {
+    span {
+      display: none;
+    }
+  }
+}
+
+main > section {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+
+  h1 {
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    margin-bottom: 1.75rem;
+  }
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+
+// The order button, with the quieter Instagram link beside it.
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+
+  a:not(.button) {
+    font-weight: 700;
+  }
+
+  @media (max-width: 720px) {
+    justify-content: center;
+  }
+}
+
+.hero-logo {
+  width: clamp(180px, 30vw, 320px);
+  height: auto;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 10px solid var(--cream);
+  animation: spin-in 1s ease-out both;
+  filter: drop-shadow(0 12px 24px rgba(208, 93, 39, 0.25));
+}
+
+@keyframes spin-in {
+  from {
+    transform: rotate(-25deg) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Row of little olive leaves, echoing the ring around the logo. */
+.leaf-divider {
+  height: 16px;
+  max-width: 1150px;
+  margin: 0 auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='16'%3E%3Cellipse cx='18' cy='8' rx='8' ry='2.6' transform='rotate(-25 18 8)' fill='%23948b60'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.gallery h2,
+.order h2 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin-bottom: 2rem;
+}
+
+.order h2 {
+  margin-bottom: 0.5rem; // its intro line follows
+}
+
+footer {
+  // Bottom room so the walking mascot never covers the copyright line.
+  padding: 2rem 1rem calc(var(--mascot-h) + 1rem);
+  text-align: center;
+  color: var(--olive);
+  font-weight: 700;
+}

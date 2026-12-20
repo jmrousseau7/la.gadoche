@@ -1,0 +1,99 @@
+// Palette sampled from the la.gadoche logo.
+:root {
+  --pink: #fdc1e3;
+  --pink-deep: #f7a8d4;
+  --terracotta: #d05d27;
+  --olive: #948b60;
+  --cream: #fff6fb;
+  --ink: #3b2418;
+
+  --font-display: 'Shrikhand', cursive;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  // Height of the baker who walks along the bottom of the screen. Her whole scene scales with it.
+  // The first value is her size on phones.
+  --mascot-h: clamp(170px, 22vw, 230px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  // Pink paper: a faint brown grain over the flat colour (generated noise, no image file).
+  background: var(--pink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.14  0 0 0 0 0.09  0.3 0 0 0 -0.11'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--terracotta);
+  line-height: 1.1;
+  margin: 0;
+}
+
+a {
+  color: var(--terracotta);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+// Buttons (links or real buttons, anywhere on the site) look like small sewn patches: a hand-cut
+// shape (every corner a little different), a line of stitches, and some thickness underneath.
+.button {
+  display: inline-block;
+  padding: 0.5rem 1.3rem;
+  border: 2px dashed color-mix(in srgb, var(--cream) 70%, transparent); // the stitches
+  border-radius: 26px 20px 28px 22px / 22px 28px 20px 26px;
+  background: var(--terracotta);
+  // first the cloth outside the stitches, then the thickness
+  box-shadow:
+    0 0 0 4px var(--terracotta),
+    0 4px 0 4px #9c3f16;
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    background: #b84d1d;
+    box-shadow:
+      0 0 0 4px #b84d1d,
+      0 6px 0 4px #9c3f16;
+    transform: translateY(-2px) rotate(-1deg);
+  }
+
+  &:active {
+    box-shadow:
+      0 0 0 4px #b84d1d,
+      0 1px 0 4px #9c3f16;
+    transform: translateY(3px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 7px; // clear of the cloth edge
+  }
+}
