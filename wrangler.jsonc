@@ -15,5 +15,11 @@
   "main": "worker/index.js",
   // Lets that code send the order by e-mail. The recipient is the ORDER_TO secret, set in the
   // Cloudflare dashboard.
-  "send_email": [{ "name": "EMAIL" }]
+  "send_email": [{ "name": "EMAIL" }],
+  // Keeps the Worker's logs (each call to /api/order, and what the code prints, such as the reason
+  // an e-mail was not sent) so they can be read in the Cloudflare dashboard, under the Worker's
+  // Observability tab.
+  "observability": {
+    "enabled": true
+  }
 }
