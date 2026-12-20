@@ -57,7 +57,6 @@ export class Order {
   protected readonly dmUrl = `https://ig.me/m/${INSTAGRAM_HANDLE}`;
   protected readonly minDate = isoDay(ORDER_LEAD_DAYS);
   protected readonly maxDate = isoDay(ORDER_MAX_DAYS);
-  protected readonly firstDay = longDay(this.minDate);
 
   private readonly quantities = signal<Record<string, number>>({});
   protected readonly name = signal('');
@@ -94,7 +93,7 @@ export class Order {
       ...this.lines().map((l) => `- ${l.qty} × ${l.name} (${this.money(l.cents)})`),
       `Total : ${this.money(this.totalCents())}`,
       `Cueillette souhaitée : ${longDay(this.date())}`,
-      `Prénom : ${this.name().trim()}`,
+      `Nom : ${this.name().trim()}`,
       ...(note ? [`Note : ${note}`] : []),
     ].join('\n');
   });
@@ -214,7 +213,7 @@ export class Order {
       return 'Ajoute au moins un article à ta commande.';
     }
     if (!this.name().trim()) {
-      return 'Écris ton prénom.';
+      return 'Écris ton nom.';
     }
     const email = this.email().trim();
     if (!email) {

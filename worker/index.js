@@ -85,7 +85,8 @@ async function takeOrder(request, env, url) {
     return json({ ok: false, error: 'invalid' }, 400);
   }
   if (!env.EMAIL || !env.ORDER_TO) {
-    console.error('Order not sent: the EMAIL binding or the ORDER_TO secret is missing.');
+    const missing = [!env.EMAIL && 'the EMAIL binding', !env.ORDER_TO && 'the ORDER_TO secret'];
+    console.error(`Order not sent: missing ${missing.filter(Boolean).join(' and ')}.`);
     return json({ ok: false, error: 'not-configured' }, 503);
   }
   try {
@@ -161,7 +162,7 @@ function orderText(order) {
     `Total : ${money(order.totalCents)}`,
     '',
     `Cueillette souhaitée : ${order.day}`,
-    `Prénom : ${order.name}`,
+    `Nom : ${order.name}`,
     `Courriel : ${order.email}`,
     ...(order.note ? ['Note :', order.note] : []),
     '',

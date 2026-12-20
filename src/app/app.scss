@@ -9,20 +9,53 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  padding: 0.5rem clamp(1rem, 4vw, 3rem); // slim above and below: the logo already makes the bar tall
   background: color-mix(in srgb, var(--pink) 88%, transparent);
   backdrop-filter: blur(8px);
 
-  // A gingham ribbon hanging under the bar, like the baker's dress.
+  // A gingham tablecloth hanging over the edge of the bar, like the baker's dress, in the olive of
+  // the logo's leaves. Both layers are cut to the same shape: straight sides and a scalloped hem.
+  &::before,
   &::after {
+    --scallop: 18px; // width of one scallop: three checks
+
     content: '';
     position: absolute;
     inset: 100% 0 auto;
-    height: 14px; // two rows of 7px checks
+    height: 22px;
+    pointer-events: none;
+    // A rectangle down to the middle of the last row of discs, whose lower halves make the hem.
+    // "round" fits a whole number of scallops across the screen.
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) / 2) no-repeat,
+      radial-gradient(circle closest-side, #000 96%, transparent) bottom / var(--scallop) var(--scallop)
+        round no-repeat;
+  }
+
+  // The cloth: soft folds of light and shade, over woven checks (two sets of stripes that darken
+  // where they cross).
+  &::after {
+    --check: color-mix(in srgb, var(--olive) 45%, transparent);
+
     background:
-      repeating-linear-gradient(90deg, rgb(208 93 39 / 0.45) 0 7px, transparent 7px 14px),
-      linear-gradient(rgb(208 93 39 / 0.45) 50%, transparent 50%),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        rgb(59 36 24 / 0.1) 40px,
+        transparent 85px,
+        rgb(255 255 255 / 0.3) 130px,
+        transparent 180px
+      ),
+      repeating-linear-gradient(90deg, var(--check) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(var(--check) 0 6px, transparent 6px 12px),
       var(--cream);
+  }
+
+  // Its thickness: the same shape a little lower and darker, showing only under the hem (as under
+  // the buttons).
+  &::before {
+    translate: 0 3px;
+    background: color-mix(in srgb, var(--olive) 75%, var(--ink));
   }
 
   nav {
@@ -33,6 +66,11 @@
     a:not(.button) {
       font-weight: 700;
       text-decoration: none;
+    }
+
+    .nav-gallery,
+    .nav-instagram {
+      color: var(--olive);
     }
 
     // On a phone there is only room for Instagram and the order button.
@@ -54,11 +92,9 @@
   white-space: nowrap;
   text-decoration: none;
 
-  // Same cream ring as the big logo, scaled down.
   img {
-    width: 48px;
-    height: 48px;
-    border: 3px solid var(--cream);
+    width: 72px;
+    height: auto; // follows the width, so it stays round if a very narrow screen squeezes it
     border-radius: 50%;
   }
 
@@ -108,6 +144,7 @@ main > section {
 
   a:not(.button) {
     font-weight: 700;
+    color: var(--olive);
   }
 
   @media (max-width: 720px) {
@@ -120,7 +157,6 @@ main > section {
   height: auto;
   margin: 0 auto;
   border-radius: 50%;
-  border: 10px solid var(--cream);
   animation: spin-in 1s ease-out both;
   filter: drop-shadow(0 12px 24px rgba(208, 93, 39, 0.25));
 }
@@ -134,7 +170,8 @@ main > section {
 
 /* Row of olive leaves, echoing the ring around the logo. */
 .leaf-divider {
-  height: 28px; // the leaves scale with it
+  // The leaves scale with the height: smaller on a phone, so the row still holds enough of them.
+  height: clamp(18px, 4.6vw, 28px);
   max-width: 1150px;
   margin: 0 auto;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='16' viewBox='0 0 36 16'%3E%3Cellipse cx='18' cy='8' rx='8' ry='2.6' transform='rotate(-25 18 8)' fill='%23948b60'/%3E%3C/svg%3E");
@@ -147,10 +184,6 @@ main > section {
 .order h2 {
   font-size: clamp(2.2rem, 5vw, 3.2rem);
   margin-bottom: 2rem;
-}
-
-.order h2 {
-  margin-bottom: 0.5rem; // its intro line follows
 }
 
 footer {

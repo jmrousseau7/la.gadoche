@@ -35,5 +35,14 @@ Colors and fonts come from the logo and live in `src/styles.scss`:
 | `--olive`      | `#948b60` | accents, leaf dividers   |
 | `--cream`      | `#fff6fb` | cards                    |
 
+The logo on the site is `public/logo.svg`, a vector redraw of the original `public/logo.png` (kept as
+the source artwork, no longer loaded by the pages). The favicon is `public/favicon.svg` (the G alone,
+larger), with `public/favicon.png` for browsers that only take bitmap icons.
+
 Headings use **Shrikhand** (closest free match to the swirly logo lettering), body text uses **Nunito**.
 Both are bundled through `@fontsource`, so there are no calls to Google Fonts.
+
+The three font files the first screen needs are preloaded in `src/index.html`, so the text does not
+show in a fallback font first. Those links name the files as the build writes them: this relies on
+`"outputHashing": "bundles"` in `angular.json` (font files keep their plain names) and on the file
+names of the `@fontsource` packages. Check the links after changing either.

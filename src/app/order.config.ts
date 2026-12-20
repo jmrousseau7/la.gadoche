@@ -30,7 +30,7 @@ export const ORDER_LEAD_DAYS = 2;
 /** Latest pickup that can be asked for, in days from today. */
 export const ORDER_MAX_DAYS = 30;
 
-/** Longest first name, e-mail address and note the form accepts. */
+/** Longest name, e-mail address and note the form accepts. */
 export const NAME_MAX = 60;
 export const EMAIL_MAX = 254;
 export const NOTE_MAX = 300;

@@ -1,43 +1,49 @@
-<p class="intro">Choisis ce qui te fait envie, puis envoie ta commande.</p>
-
 <div class="layout">
-  <ul class="menu" aria-label="Au menu">
-    @for (p of menu; track p.id) {
-      <li class="item" [class.chosen]="qty(p.id) > 0">
-        <div class="what">
-          <div class="line">
-            <h3>{{ p.name }}</h3>
-            <span class="dots" aria-hidden="true"></span>
-            <span class="price">{{ money(p.cents) }}</span>
-          </div>
-          @if (p.description) {
-            <p>{{ p.description }}</p>
-          }
-        </div>
-        <div class="stepper" role="group" [attr.aria-label]="'Quantité : ' + p.name">
-          <button
-            type="button"
-            [attr.aria-label]="'Enlever un : ' + p.name"
-            [disabled]="qty(p.id) === 0"
-            (click)="add(p.id, -1)"
-          >
-            −
-          </button>
-          <output>{{ qty(p.id) }}</output>
-          <button
-            type="button"
-            [attr.aria-label]="'Ajouter un : ' + p.name"
-            [disabled]="qty(p.id) >= maxPerItem"
-            (click)="add(p.id, 1)"
-          >
-            +
-          </button>
-        </div>
-      </li>
-    }
-  </ul>
+  <!-- The menu, as a diner letter board: a frame, the logo on a plaque, a grooved panel of letters. -->
+  <div class="board">
+    <img class="plaque" src="logo.svg" alt="" width="70" height="70" />
+    <div class="panel">
+      <p class="board-title" aria-hidden="true">Au menu</p>
+      <ul class="menu" aria-label="Au menu">
+        @for (p of menu; track p.id) {
+          <li class="item" [class.chosen]="qty(p.id) > 0">
+            <div class="what">
+              <div class="line">
+                <h3>{{ p.name }}</h3>
+                <span class="price">{{ money(p.cents) }}</span>
+              </div>
+              @if (p.description) {
+                <p>{{ p.description }}</p>
+              }
+            </div>
+            <div class="stepper" role="group" [attr.aria-label]="'Quantité : ' + p.name">
+              <button
+                type="button"
+                [attr.aria-label]="'Enlever un : ' + p.name"
+                [disabled]="qty(p.id) === 0"
+                (click)="add(p.id, -1)"
+              >
+                −
+              </button>
+              <output>{{ qty(p.id) }}</output>
+              <button
+                type="button"
+                [attr.aria-label]="'Ajouter un : ' + p.name"
+                [disabled]="qty(p.id) >= maxPerItem"
+                (click)="add(p.id, 1)"
+              >
+                +
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
 
   <form class="ticket" novalidate (submit)="send($event)">
+    <!-- A till receipt: the shop's name at its head, then what was rung up. -->
+    <p class="shop" aria-hidden="true">la gadoche</p>
     <h3>Ta commande</h3>
 
     @if (lines().length) {
@@ -45,7 +51,6 @@
         @for (l of lines(); track l.id) {
           <li>
             <span>{{ l.qty }} × {{ l.name }}</span>
-            <span class="dots" aria-hidden="true"></span>
             <span>{{ money(l.cents) }}</span>
           </li>
         }
@@ -59,10 +64,10 @@
     }
 
     <label>
-      <span>Ton prénom</span>
+      <span>Ton nom</span>
       <input
         type="text"
-        autocomplete="given-name"
+        autocomplete="name"
         [maxLength]="nameMax"
         [value]="name()"
         (input)="setName($event)"
@@ -78,7 +83,6 @@
         [value]="email()"
         (input)="setEmail($event)"
       />
-      <small>Pour te confirmer ta commande.</small>
     </label>
 
     <!-- Not for people: hidden from view and from screen readers. Robots fill it and give themselves away. -->
@@ -92,12 +96,11 @@
     <label>
       <span>Jour de cueillette souhaité</span>
       <input type="date" [min]="minDate" [max]="maxDate" [value]="date()" (input)="setDate($event)" />
-      <small>Possible à partir du {{ firstDay }}.</small>
     </label>
 
     <label>
       <span>Note (allergies, demandes spéciales), si tu veux</span>
-      <textarea rows="3" [maxLength]="noteMax" [value]="note()" (input)="setNote($event)"></textarea>
+      <textarea rows="1" [maxLength]="noteMax" [value]="note()" (input)="setNote($event)"></textarea>
     </label>
 
     <div class="status" aria-live="polite">
@@ -143,8 +146,9 @@
     </div>
 
     <p class="how">
-      Ta commande part par courriel à la gadoche. Ton prénom et ton courriel servent seulement à te
+      Ta commande part par courriel à la gadoche. Ton nom et ton courriel servent seulement à te
       répondre : le site ne les garde pas.
     </p>
+    <p class="thanks">* * * Merci ! * * *</p>
   </form>
 </div>

@@ -3,6 +3,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -67,6 +68,10 @@ export class Mascot {
   /** Duration of the current walk, in ms. */
   protected readonly walkMs = signal(0);
   protected readonly carrying = signal(false);
+  /** On her way back to the oven, empty-handed, she waves (her own set of walk frames). */
+  protected readonly waving = computed(
+    () => this.walking() && !this.facingRight() && !this.carrying(),
+  );
   protected readonly ovenOpen = signal(false);
   protected readonly loafOnTable = signal(false);
   /** The loaf is leaving with Hans. */

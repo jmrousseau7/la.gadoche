@@ -2,6 +2,7 @@
 //   row 1: empty-handed      row 2: carrying a loaf
 // Both rows share the same alignment, so she can switch row without jumping.
 // mascot-hairclip.webp: same layout, but only her hair clip (daisy + wheat ear), to lay over her.
+// mascot-wave.webp: one row of 4 frames, same size and alignment: the empty-handed walk, waving.
 $frames: 4;
 $frame-ratio: calc(282 / 480);
 
@@ -65,9 +66,12 @@ $hans-ratio: calc(900 / 384);
   width: 100%;
   height: 100%;
   background-repeat: no-repeat;
-  // Two layers: her hair clip on top, her below. The clip is on the right side of her head, so its
-  // layer is only drawn when she faces right (a zero-sized background layer is not painted).
+  // Three layers, top to bottom: her hair clip, her waving walk, her other walks. A layer sized
+  // "0 0" is not painted, but it is still loaded, so nothing flashes the first time it shows.
+  //   - The clip is on the right side of her head: it is only drawn when she faces right.
+  //   - The waving walk takes the place of the plain one while she walks back to the oven.
   background-size:
+    0 0,
     0 0,
     #{$frames * 100%} 200%;
 
@@ -77,7 +81,17 @@ $hans-ratio: calc(900 / 384);
 
   &.flip {
     scale: -1 1;
-    background-size: #{$frames * 100%} 200%;
+    background-size:
+      #{$frames * 100%} 200%,
+      0 0,
+      #{$frames * 100%} 200%;
+  }
+
+  &.waving {
+    background-size:
+      0 0,
+      #{$frames * 100%} 100%,
+      0 0;
   }
 }
 

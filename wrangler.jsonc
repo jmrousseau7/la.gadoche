@@ -3,6 +3,10 @@
 {
   "name": "la-gadoche",
   "compatibility_date": "2026-12-16",
+  // Keep what is set by hand in the Cloudflare dashboard (Settings > Variables and Secrets) when
+  // a new version is deployed. Without it, a variable added there as plain "Text" is erased by
+  // every rebuild from GitHub. (Secrets are kept either way.)
+  "keep_vars": true,
   "assets": {
     // Angular puts the finished site here ("npm run build").
     "directory": "./dist/la-gadoche/browser"
