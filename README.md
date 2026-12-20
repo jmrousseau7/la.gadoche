@@ -12,7 +12,14 @@ npm run build    # production build in dist/la-gadoche/browser
 
 ## Show Instagram posts
 
-Open `src/app/instagram.config.ts` and paste post or reel links into `FEATURED_POSTS`:
+On the deployed site the gallery fills itself: the site's server code (`worker/instagram.js`) asks
+Instagram for the account's latest posts, and the page draws each one as a photo print linking to
+the post. It needs the `INSTAGRAM_TOKEN` secret, described at the top of that file. A new post
+shows up within about 10 minutes.
+
+Until those posts arrive, or when they cannot be fetched (as with `npm start`, where the server
+code does not run), the gallery shows hand-picked posts instead. To pick some, open
+`src/app/instagram.config.ts` and paste post or reel links into `FEATURED_POSTS`:
 
 ```ts
 export const FEATURED_POSTS: string[] = [
@@ -21,7 +28,7 @@ export const FEATURED_POSTS: string[] = [
 ];
 ```
 
-Each post is shown with Instagram's official embed, so no API key or login is needed.
+Each hand-picked post is shown with Instagram's official embed, so no API key or login is needed.
 While the list is empty, the gallery shows placeholder tiles that link to the profile.
 
 ## Theme

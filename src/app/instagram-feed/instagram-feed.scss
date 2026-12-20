@@ -12,7 +12,123 @@
   background: var(--cream);
 }
 
-// Each card is a note taped to the page: a slight tilt and a strip of paper tape.
+// The account's latest posts: photo prints (a white margin, the caption written under the
+// picture) taped to the page, each at its own slight angle.
+.prints {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.75rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 720px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.25rem 1rem;
+  }
+}
+
+.print {
+  position: relative;
+  display: block;
+  padding: 0.65rem 0.65rem 0.8rem;
+  rotate: -1.1deg;
+  border-radius: 3px;
+  background: var(--cream);
+  box-shadow:
+    0 1px 2px rgb(59 36 24 / 0.12),
+    0 10px 22px rgb(59 36 24 / 0.13);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    rotate 0.25s ease,
+    translate 0.25s ease,
+    box-shadow 0.25s ease;
+
+  li:nth-child(3n + 2) & {
+    rotate: 0.9deg;
+  }
+
+  li:nth-child(3n) & {
+    rotate: -0.4deg;
+  }
+
+  // Under the pointer or the keyboard, the print straightens and lifts off the page.
+  &:hover,
+  &:focus-visible {
+    rotate: 0deg;
+    translate: 0 -4px;
+    box-shadow:
+      0 2px 4px rgb(59 36 24 / 0.12),
+      0 18px 30px rgb(59 36 24 / 0.18);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 720px) {
+    padding: 0.45rem 0.45rem 0.6rem;
+  }
+}
+
+.photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  // shows while the picture loads, and behind the logo when there is none
+  background: color-mix(in srgb, var(--pink) 45%, var(--cream));
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; // any shape of picture fills the square, cropped around its centre
+  }
+
+  .no-picture {
+    padding: 24%;
+    object-fit: contain;
+    opacity: 0.85;
+  }
+}
+
+// Marks a video or a post of several photos, in the corner of the picture.
+.kind {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.38rem;
+  border-radius: 50%;
+  background: rgb(59 36 24 / 0.6);
+  fill: var(--cream);
+}
+
+.caption {
+  // two lines at most, the rest cut with "…"
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.7em; // the same height with one line, so the prints of a row line up
+  margin: 0.6rem 0.2rem 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere; // a long hashtag or link never widens the print
+
+  @media (max-width: 720px) {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
+  }
+}
+
+// Each placeholder card is a note taped to the page: a slight tilt and a strip of paper tape.
 .placeholder {
   position: relative;
   rotate: -0.8deg;
@@ -34,21 +150,6 @@
     rotate: 0.7deg;
   }
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: -13px;
-    left: 50%;
-    width: 92px;
-    height: 26px;
-    translate: -50% 0;
-    rotate: -3deg;
-    background: color-mix(in srgb, var(--olive) 45%, var(--cream));
-    opacity: 0.85;
-    // ends cut with pinking shears
-    clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0);
-  }
-
   img {
     width: 35%;
     opacity: 0.85;
@@ -56,5 +157,42 @@
 
   &:hover {
     transform: rotate(-1.5deg) scale(1.02);
+  }
+}
+
+// The strip of paper tape, on the prints and on the placeholders.
+.print::before,
+.placeholder::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 92px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: color-mix(in srgb, var(--olive) 45%, var(--cream));
+  opacity: 0.85;
+  // ends cut with pinking shears
+  clip-path: polygon(0 0, 4% 25%, 0 50%, 4% 75%, 0 100%, 100% 100%, 96% 75%, 100% 50%, 96% 25%, 100% 0);
+}
+
+// On the prints the tape is a little smaller, and not always at the same angle.
+.print::before {
+  z-index: 1; // over the picture
+  width: 78px;
+  height: 22px;
+  top: -11px;
+}
+
+li:nth-child(even) .print::before {
+  rotate: 4deg;
+}
+
+@media (max-width: 720px) {
+  .print::before {
+    width: 58px;
+    height: 18px;
+    top: -9px;
   }
 }

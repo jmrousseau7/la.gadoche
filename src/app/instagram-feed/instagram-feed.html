@@ -1,6 +1,41 @@
-@if (posts().length) {
+@if (latest().length) {
+  <!-- The account's latest posts, drawn by the site: each print opens its post on Instagram. -->
+  <ul class="prints">
+    @for (post of latest(); track post.link) {
+      <li>
+        <a class="print" [href]="post.link" target="_blank" rel="noopener">
+          <span class="photo">
+            @if (post.image && !withoutPicture().has(post.link)) {
+              <img
+                [src]="post.image"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                (error)="pictureFailed(post.link)"
+              />
+            } @else {
+              <img class="no-picture" src="logo-small.svg" alt="" />
+            }
+            @if (post.kind === 'video') {
+              <svg class="kind" viewBox="0 0 24 24" role="img" aria-label="Vidéo">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            } @else if (post.kind === 'album') {
+              <svg class="kind" viewBox="0 0 24 24" role="img" aria-label="Plusieurs photos">
+                <path d="M4 8h12v12H4z" />
+                <path d="M8 4h12v12h-2V6H8z" />
+              </svg>
+            }
+          </span>
+          <span class="caption">{{ post.caption || 'Voir sur Instagram' }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+} @else if (featured.length) {
   <div class="grid">
-    @for (post of posts(); track post.link) {
+    @for (post of featured; track post.link) {
       <iframe
         class="post"
         [src]="post.embedUrl"
