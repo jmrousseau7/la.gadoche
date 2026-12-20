@@ -60,7 +60,7 @@
         <strong>{{ money(totalCents()) }}</strong>
       </p>
     } @else {
-      <p class="empty">Rien pour l’instant. Ajoute un article avec le +.</p>
+      <p class="empty">Rien pour l’instant.</p>
     }
 
     <label>
@@ -99,7 +99,7 @@
     </label>
 
     <label>
-      <span>Note (allergies, demandes spéciales), si tu veux</span>
+      <span>Note (allergies, demandes spéciales)</span>
       <textarea rows="1" [maxLength]="noteMax" [value]="note()" (input)="setNote($event)"></textarea>
     </label>
 
@@ -161,10 +161,6 @@
       </div>
     }
 
-    <p class="how">
-      Ta commande part par courriel à la gadoche. Ton nom et ton courriel servent seulement à te
-      répondre : le site ne les garde pas.
-    </p>
     <p class="thanks">* * * Merci ! * * *</p>
   </form>
 </div>
